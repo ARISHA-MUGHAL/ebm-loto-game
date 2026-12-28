@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.module.js';
+import * as THREE from './three.module.js';
 
 const $ = s => document.querySelector(s);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x80969b); scene.fog = new THREE.FogExp2(0x80969b,.012);
