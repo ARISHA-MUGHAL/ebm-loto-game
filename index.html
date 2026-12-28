@@ -1,27 +1,51 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#143f40"><title>The Wrapper Jam — LOTO Simulation</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101b22">
+  <title>Zero Energy | Biscuit Line LOTO</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand"><span class="cookie" aria-hidden="true">●</span><div><strong>The Wrapper Jam</strong><small>INTERACTIVE LOTO SIMULATION</small></div></div>
-      <div class="status"><span id="mission">READY</span><b id="timer" aria-label="Elapsed time">00:00</b><b id="score">0 / 100</b><button id="sound" type="button" aria-label="Unmute sound" aria-pressed="false">♫ <span>Muted</span></button></div>
-    </header>
-    <div class="progress"><div id="progress-fill"></div></div>
-    <main>
-      <section class="scene" aria-label="Interactive close-up of the biscuit wrapper">
-        <div class="scene-heading"><span class="live-dot"></span><span id="scene-label">WRAPPER WM-204</span><span class="scene-legend">TAP THE GLOWING PART</span></div>
-        <svg id="machine" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Wrapper, electrical cabinet, compressed air valve, rollers and worker"></svg>
-        <div id="caption" class="caption" role="status" aria-live="polite">A jam has stopped the wrapper.</div>
-      </section>
-      <section id="panel" class="panel" aria-live="polite"></section>
-    </main>
-    <footer>Training simulation. Follow your approved machine-specific LOTO procedure and authorized roles for real work.</footer>
-  </div>
-  <script src="config.js?v=5"></script> <script src="scene.js?v=5"></script> <script src="game.js?v=6"></script>
+  <canvas id="world" aria-label="First-person view of a biscuit production line"></canvas>
+  <div id="veil"></div>
+  <div id="grain"></div>
+  <header class="hud">
+    <div class="brand"><span class="brand-mark">ZE<span>●</span></span><span><strong>ZERO ENERGY</strong><small id="subbrand">LINE 02 · LOTO SIMULATION</small></span></div>
+    <div class="hud-right"><span id="mode-pill">TRAINING</span><span class="hud-meter"><span id="time">00:00</span><small>TIME</small></span><span class="hud-meter"><span id="score">100</span><small>SCORE</small></span><button id="sound" class="icon-button" type="button" aria-label="Toggle sound">◖))</button></div>
+  </header>
+  <div id="progress" role="progressbar" aria-label="Level progress"><span></span></div>
+  <div id="crosshair" aria-hidden="true">+</div>
+  <div id="hotspots" aria-label="Equipment interaction points"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="drag-ghost" aria-hidden="true"><span id="drag-icon"></span><span class="finger">✋</span></div>
+  <div id="gesture" class="gesture hidden" aria-label="Operate equipment"><div id="gesture-track"><div id="gesture-handle">✋</div></div><p id="gesture-text">Drag the handle</p></div>
+  <section id="intro" class="glass dialog">
+    <p class="eyebrow">FIRST PLAYABLE LEVEL · LINE 02</p>
+    <h1>ZERO<br><em>ENERGY.</em></h1>
+    <p id="intro-copy">The conveyor has jammed. Make it safe, repair it, and return the line to production.</p>
+    <label class="field"><span id="name-label">YOUR NAME</span><input id="player-name" autocomplete="name" maxlength="50" placeholder="Maintenance engineer"></label>
+    <label class="field"><span id="mode-label">MODE</span><select id="mode"><option value="training">Training · hints on</option><option value="assessment">Assessment · no hints</option></select></label>
+    <label class="field"><span id="lang-label">LANGUAGE</span><select id="language"><option value="en">English</option><option value="ur">اردو</option></select></label>
+    <button id="begin" class="action-primary" type="button">ENTER PRODUCTION HALL <span>↗</span></button>
+    <p class="tiny">Fictional training simulation. Use your approved machine-specific procedure in real work.</p>
+  </section>
+  <section id="radio" class="glass radio hidden" role="status"><span class="radio-light"></span><div><b id="radio-title">PRODUCTION RADIO</b><p id="radio-line">Production to engineer. Line 2 has stopped. Please come now.</p></div><span>◖))</span></section>
+  <section id="play-ui" class="hidden">
+    <div class="mission glass"><div><p class="eyebrow" id="chapter">01 / INCIDENT</p><h2 id="objective">A jam on line 2</h2><p id="instruction">Drag an action card onto its glowing machine part.</p></div><div id="status-list"></div></div>
+    <div id="dock" class="dock" aria-label="Drag actions onto the equipment"></div>
+    <p class="drag-help" id="drag-help">DRAG A PICTURE TO A GLOWING PART · MOUSE OR TOUCH</p>
+  </section>
+  <section id="tag-modal" class="modal hidden" aria-modal="true" role="dialog" aria-label="Fill personal lockout tag">
+    <div class="tag-panel"><button id="tag-close" class="close" type="button" aria-label="Close tag">×</button><div class="tag-head">DANGER <span>DO NOT OPERATE</span></div>
+      <p id="tag-sub">Your personal tag · complete every field</p>
+      <div id="tag-fields"></div>
+      <div class="tie-row"><div id="tie-source" role="img" aria-label="Drag tag tie">〰️<small>DRAG TIE</small></div><div id="tie-hole" role="img" aria-label="Tag hole">◎<small>THROUGH HOLE</small></div></div>
+    </div>
+  </section>
+  <section id="consequence" class="modal hidden" aria-modal="true" role="dialog" aria-label="Safety consequence"><div class="consequence-panel"><p class="eyebrow">SIMULATED INCIDENT · REWIND</p><div class="incident-symbol">!</div><h2 id="incident-title">Unexpected movement</h2><p id="incident-copy"></p><div id="missed-list"></div><button id="retry" class="action-primary" type="button">REWIND TO SAFETY CHECK ↶</button></div></section>
+  <section id="ending" class="modal hidden" aria-modal="true" role="dialog" aria-label="Level results"><div class="end-panel"><p class="eyebrow">LINE 02 · HANDOVER COMPLETE</p><h2 id="end-title">Safe restart.</h2><p id="end-sub">Biscuits are moving again.</p><div class="results"><div><strong id="final-score">100</strong><small>SCORE</small></div><div><strong id="final-time">00:00</strong><small>TIME</small></div><div><strong id="final-misses">0</strong><small>MISTAKES</small></div></div><div id="certificate"></div><div class="end-buttons"><button id="replay" class="action-primary" type="button">PLAY AGAIN ↻</button><button id="download-certificate" class="secondary" type="button">SAVE CERTIFICATE ↓</button></div><details><summary id="replay-label">Action replay</summary><ol id="action-log"></ol></details></div></section>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
