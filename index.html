@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143f40"><title>The Wrapper Jam — LOTO Simulation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="cookie" aria-hidden="true">●</span><div><strong>The Wrapper Jam</strong><small>INTERACTIVE LOTO SIMULATION</small></div></div>
+      <div class="status"><span id="mission">READY</span><b id="timer" aria-label="Elapsed time">00:00</b><b id="score">0 / 100</b><button id="sound" type="button" aria-label="Unmute sound" aria-pressed="false">♫ <span>Muted</span></button></div>
+    </header>
+    <div class="progress"><div id="progress-fill"></div></div>
+    <main>
+      <section class="scene" aria-label="Interactive close-up of the biscuit wrapper">
+        <div class="scene-heading"><span class="live-dot"></span><span id="scene-label">WRAPPER WM-204</span><span class="scene-legend">TAP THE GLOWING PART</span></div>
+        <svg id="machine" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Wrapper, electrical cabinet, compressed air valve, rollers and worker"></svg>
+        <div id="caption" class="caption" role="status" aria-live="polite">A jam has stopped the wrapper.</div>
+      </section>
+      <section id="panel" class="panel" aria-live="polite"></section>
+    </main>
+    <footer>Training simulation. Follow your approved machine-specific LOTO procedure and authorized roles for real work.</footer>
+  </div>
+  <script src="config.js"></script><script src="scene.js"></script><script src="game.js"></script>
+</body>
+</html>
